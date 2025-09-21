@@ -1,0 +1,77 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "title": {
+    "text": "Short-term visitor arrivals by Australian State/Territory",
+    "subtitle": "Visitor numbers by state - July 2025",
+    "fontSize": 16
+  },
+  "width": 700,
+  "height": 500,
+  "data": {
+    "url": "tourism_data.csv"
+  },
+  "transform": [
+    {
+      "lookup": "state_full",
+      "from": {
+        "data": {
+          "url": "https://raw.githubusercontent.com/rowanhogan/australian-states/master/states.geojson",
+          "format": {
+            "type": "json",
+            "property": "features"
+          }
+        },
+        "key": "properties.STATE_NAME"
+      },
+      "as": "geo"
+    }
+  ],
+  "projection": {
+    "type": "mercator",
+    "scale": 700,
+    "center": [133, -28]
+  },
+  "mark": {
+    "type": "geoshape",
+    "stroke": "white",
+    "strokeWidth": 1.5
+  },
+  "encoding": {
+    "shape": {
+      "field": "geo",
+      "type": "geojson"
+    },
+    "color": {
+      "field": "residents",
+      "type": "quantitative",
+      "scale": {
+        "scheme": "orangered",
+        "type": "threshold",
+        "domain": [25000, 60000, 120000, 200000, 300000]
+      },
+      "legend": {
+        "title": "Visitor Numbers",
+        "orient": "bottom-left",
+        "format": ",.0f"
+      }
+    },
+    "tooltip": [
+      {
+        "field": "state_full",
+        "type": "nominal",
+        "title": "State/Territory"
+      },
+      {
+        "field": "state_code",
+        "type": "nominal",
+        "title": "Code"
+      },
+      {
+        "field": "residents",
+        "type": "quantitative",
+        "title": "Visitor Arrivals",
+        "format": ",.0f"
+      }
+    ]
+  }
+}
