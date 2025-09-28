@@ -29,8 +29,8 @@
   ],
   "projection": {
     "type": "mercator",
-    "center": [134, -25],
-    "scale": 800
+    "scale": 830,
+    "center": [133, -28]
   },
   "layer": [
     {
