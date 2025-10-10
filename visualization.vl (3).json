@@ -1,0 +1,176 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "title": {
+    "text": "Australian Domestic Tourism Trends by Purpose (1998-2016)",
+    "subtitle": "Quarterly visitor trips across major Australian regions",
+    "fontSize": 18,
+    "fontWeight": "bold",
+    "anchor": "start",
+    "offset": 20
+  },
+  "width": 900,
+  "height": 500,
+  "data": {
+    "url": "https://raw.githubusercontent.com/khoisday/Australian-tourist-visuliazation/refs/heads/main/tourism.csv"
+  },
+  "params": [
+    {
+      "name": "purposeSelect",
+      "value": "All",
+      "bind": {
+        "input": "select",
+        "options": ["All", "Business", "Holiday", "Visiting", "Other"],
+        "labels": [
+          "All Purposes",
+          "Business Travel",
+          "Holiday Travel",
+          "Visiting Friends/Relatives",
+          "Other Travel"
+        ],
+        "name": "Travel Purpose: "
+      }
+    },
+    {
+      "name": "yearStart",
+      "value": 1998,
+      "bind": {
+        "input": "range",
+        "min": 1998,
+        "max": 2016,
+        "step": 1,
+        "name": "Start Year: "
+      }
+    },
+    {
+      "name": "yearEnd",
+      "value": 2016,
+      "bind": {
+        "input": "range",
+        "min": 1998,
+        "max": 2016,
+        "step": 1,
+        "name": "End Year: "
+      }
+    }
+  ],
+  "transform": [
+    {"filter": "purposeSelect === 'All' || datum.Purpose === purposeSelect"},
+    {"calculate": "year(datum.Quarter)", "as": "Year"},
+    {"filter": "datum.Year >= yearStart && datum.Year <= yearEnd"},
+    {
+      "aggregate": [{"op": "sum", "field": "Trips", "as": "TotalTrips"}],
+      "groupby": ["Quarter", "Purpose"]
+    }
+  ],
+  "layer": [
+    {
+      "mark": {"type": "point", "filled": true, "size": 80, "opacity": 0.8},
+      "encoding": {
+        "x": {
+          "field": "Quarter",
+          "type": "temporal",
+          "title": "Quarter",
+          "axis": {
+            "format": "%Y Q%q",
+            "labelAngle": -45,
+            "labelFontSize": 11,
+            "titleFontSize": 13,
+            "grid": true,
+            "gridOpacity": 0.2
+          }
+        },
+        "y": {
+          "field": "TotalTrips",
+          "type": "quantitative",
+          "title": "Total Trips (thousands)",
+          "axis": {
+            "format": ",.0f",
+            "labelFontSize": 11,
+            "titleFontSize": 13,
+            "grid": true,
+            "gridOpacity": 0.3
+          },
+          "scale": {"zero": true}
+        },
+        "color": {
+          "field": "Purpose",
+          "type": "nominal",
+          "title": "Travel Purpose",
+          "scale": {
+            "domain": ["Business", "Holiday", "Visiting", "Other"],
+            "range": ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728"]
+          },
+          "legend": {
+            "title": "Travel Purpose",
+            "titleFontSize": 13,
+            "titleFontWeight": "bold",
+            "labelFontSize": 12,
+            "orient": "top-right",
+            "offset": 10
+          }
+        },
+        "tooltip": [
+          {
+            "field": "Quarter",
+            "type": "temporal",
+            "title": "Quarter",
+            "format": "%B %Y"
+          },
+          {"field": "Purpose", "type": "nominal", "title": "Purpose"},
+          {
+            "field": "TotalTrips",
+            "type": "quantitative",
+            "title": "Total Trips (thousands)",
+            "format": ",.2f"
+          }
+        ]
+      }
+    },
+    {
+      "data": {
+        "values": [
+          {"date": "2000-09-01", "label": "Sydney Olympics 2000", "ypos": 1800},
+          {
+            "date": "2008-09-01",
+            "label": "Global Financial Crisis",
+            "ypos": 1600
+          }
+        ]
+      },
+      "layer": [
+        {
+          "mark": {
+            "type": "rule",
+            "strokeDash": [4, 4],
+            "strokeWidth": 2,
+            "color": "#555555",
+            "opacity": 0.6
+          },
+          "encoding": {"x": {"field": "date", "type": "temporal"}}
+        },
+        {
+          "mark": {
+            "type": "text",
+            "align": "left",
+            "dx": 5,
+            "dy": -5,
+            "fontSize": 11,
+            "fontWeight": "bold",
+            "color": "#333333"
+          },
+          "encoding": {
+            "x": {"field": "date", "type": "temporal"},
+            "y": {"field": "ypos", "type": "quantitative"},
+            "text": {"field": "label", "type": "nominal"}
+          }
+        }
+      ]
+    }
+  ],
+  "config": {
+    "view": {"strokeWidth": 0},
+    "axis": {"labelFont": "Arial", "titleFont": "Arial"},
+    "legend": {"labelFont": "Arial", "titleFont": "Arial"},
+    "title": {"font": "Arial"}
+  }
+}
